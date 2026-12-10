@@ -10,7 +10,7 @@ const ADIADO = { mjbo: "29/09", vafs: "06/10", bvga: "06/10", jcsc: "08/10", mea
 /* Movimento 3: testes e finais seguem a ORDEM REAL em que os mapas foram apresentados (com adiamentos e trocas),
    não a posição no sorteio; jgpt, que não apresentou, fica por último. Pedido do professor no grupo em 15/10 (TMI-0148). */
 const TESTE = { yrv: "27/10", hfm: "10/11", jlsn: "29/10", alpa2: "29/10", mjbo: "03/11", kvv: "10/11", vafs: "05/11", bvga: "05/11", jcsc: "17/11", meap: "17/11", vjmm: "12/11", jgpt: "12/11" };
-const FINAL = { yrv: "19/11", hfm: "19/11", jlsn: "19/11", alpa2: "24/11", mjbo: "24/11", kvv: "24/11", vafs: "26/11", bvga: "26/11", jcsc: "26/11", meap: "01/12", vjmm: "01/12", jgpt: "01/12" };
+const FINAL = { yrv: "19/11", hfm: "19/11", jlsn: "19/11", alpa2: "24/11", mjbo: "24/11", kvv: "24/11", vafs: "26/11", bvga: "26/11", jcsc: "26/11", meap: "26/11", vjmm: "26/11", jgpt: "26/11" };
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 async function api(caminho, opt = {}) {
@@ -66,15 +66,15 @@ function dataDe(login, tabela, desloca) {
 }
 /* ideias: prazo único 14/10 23h59 para todos; a aula de 15/10 é a das ideias (pedido do professor em 13/10) */
 const LIMITE_IDEIAS = new Date("2026-10-14T23:59:59-03:00");
-/* registro e versão final do experimento: prazo único 03/12 23h59 para todos (professor, 03/11, TMI-0151) */
-const ENTREGA_FINAL = new Date("2026-12-03T23:59:59-03:00");
+/* entrega final (experimento, REGISTRO.md e o pacote de /materiais/entrega-final/): 13/12 23h59 para todos (professor, 10/12, TMI-0154) */
+const ENTREGA_FINAL = new Date("2026-12-13T23:59:59-03:00");
 /* kvv e jgpt não testaram nas suas datas e ficam sem teste (professor, 17/11, TMI-0152) */
 const SEM_TESTE = { kvv: 1, jgpt: 1 };
 const prazoIdeias = (l) => (ORDEM.some((o) => o.aluno === l) ? LIMITE_IDEIAS : null), prazoExp = (l) => diaDe(TESTE[l], -1), prazoReg = (l) => (FINAL[l] ? ENTREGA_FINAL : null);
 function pintarDatas() {
   const i = ORDEM.findIndex((l) => l.aluno === EU);
   if (i < 0) { $("#minhas-datas").textContent = "Você não está na ordem sorteada (não escolheu tema no movimento 2). Fale com o professor."; return; }
-  $("#minhas-datas").innerHTML = `Você apresentou (ou apresenta) o tema em <b>${ADIADO[EU] || DATAS[i]}</b> · ideias até <b>${fmtDia(prazoIdeias(EU))} 23h59</b> · ${SEM_TESTE[EU] ? "teste: <b>sem teste</b> (decisão do professor em 17/11)" : `experimento até <b>${fmtDia(prazoExp(EU))} 23h59</b> (teste em <b>${TESTE[EU] || "?"}</b>)`} · apresentação final, 30 minutos, em <b>${FINAL[EU] || "?"}</b> · demonstração para a turma, 5 minutos, em <b>03/12</b> · registro e versão final do experimento até <b>${fmtDia(prazoReg(EU))} 23h59</b>, para todos.`;
+  $("#minhas-datas").innerHTML = `Você apresentou (ou apresenta) o tema em <b>${ADIADO[EU] || DATAS[i]}</b> · ideias até <b>${fmtDia(prazoIdeias(EU))} 23h59</b> · ${SEM_TESTE[EU] ? "teste: <b>sem teste</b> (decisão do professor em 17/11)" : `experimento até <b>${fmtDia(prazoExp(EU))} 23h59</b> (teste em <b>${TESTE[EU] || "?"}</b>)`} · apresentação final, 30 minutos, em <b>${FINAL[EU] || "?"}</b> · demonstração para a turma, 5 minutos, em <b>10/12</b>, presencial · entrega final até <b>${fmtDia(prazoReg(EU))} 23h59</b>, para todos.`;
 }
 function lista(campo, campoEm, prazoFn, el, extra) {
   const com = ALUNOS.filter((a) => a[campo]);
@@ -91,7 +91,7 @@ function pintarIdeias() {
 function pintarExps() {
   const eu = ALUNOS.find((a) => a.login === EU); if (eu?.exp_url && !$("#exp-url").value) $("#exp-url").value = eu.exp_url;
   const pz = prazoExp(EU); const i = ORDEM.findIndex((l) => l.aluno === EU);
-  $("#exp-prazo").textContent = SEM_TESTE[EU] ? `sem teste (decisão do professor em 17/11); a sua final é em ${FINAL[EU] || "?"}` : pz ? `o seu prazo: ${fmtDia(pz)} às 23h59 (você testa em ${TESTE[EU] || "?"} e apresenta a final em ${FINAL[EU] || "?"})` : "o seu prazo aparece aqui quando você estiver na ordem sorteada";
+  $("#exp-prazo").textContent = SEM_TESTE[EU] ? `sem teste (decisão do professor em 17/11); a sua final foi em ${FINAL[EU] || "?"}` : pz ? `o seu prazo: ${fmtDia(pz)} às 23h59 (você testa em ${TESTE[EU] || "?"} e apresenta a final em ${FINAL[EU] || "?"})` : "o seu prazo aparece aqui quando você estiver na ordem sorteada";
   lista("exp_url", "exp_em", prazoExp, "#lista-exps");
 }
 async function salvar(campo, campoEm, inputId, okId, prazoFn, msg) {

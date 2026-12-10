@@ -1,7 +1,7 @@
 # Movimento 3 — O projeto-experimento
 
 *CIN0055 · Tendências em Mídia e Interação · 2026.2*
-**Ideias mostradas na aula de 15/10. Testes com a turma: de 27/10 a 17/11, dois por aula. Apresentações finais: 19, 24 e 26/11 e 01/12, três por aula, 30 minutos cada. Em 03/12, todos mostram onde chegaram, 5 minutos cada.** Individual. Vale **4,0**.
+**Ideias mostradas na aula de 15/10. Testes com a turma: de 27/10 a 17/11, dois por aula. Apresentações finais: 19, 24 e 26/11, 30 minutos cada. Em 10/12, presencial, todos mostram onde chegaram, 5 minutos cada. Entrega final até 13/12, 23h59.** Individual. Vale **4,0**.
 
 ---
 
@@ -59,11 +59,10 @@ ordem foi sorteada.
 | 15/10 | **Ideias do experimento.** Aula remota: quem ainda não começou mostra três ideias, quem já começou mostra o que tem; o professor comenta e cada um fecha o seu experimento. |
 | 20/10 | **Construção com orientação.** Aula remota; você traz o que tem, o professor e a turma reagem. |
 | 27/10 · 29/10 · 03/11 · 05/11 · 10/11 · 12/11 · 17/11 | **Testes com a turma**, dois por aula (cerca de 50 min cada): presenciais no CIn até 05/11, remotos desde 10/11. A aula de 22/10 não aconteceu e tudo andou uma aula. kvv e jgpt não testaram nas suas datas e ficaram sem teste. |
-| a definir | Orientação remota do `REGISTRO.md`. |
-| 19/11 · 24/11 · 26/11 · 01/12 | **Apresentações finais**, remotas, três por aula, 30 minutos cada, na ordem dos testes. O projeto tem de estar demonstrável, não só como ideia. |
-| 01/12 | Últimas finais. |
-| 03/12 | **Última aula, remota:** todos mostram onde chegaram, 5 minutos cada. |
-| 03/12, 23h59 | **Prazo final de entrega dos projetos, para todos:** versão final do experimento e `REGISTRO.md`. Depois disso sai a galeria pública de experimentos. |
+| 19/11 · 24/11 · 26/11 | **Apresentações finais**, remotas, 30 minutos cada, na ordem dos testes. O projeto tem de estar demonstrável, não só como ideia. As finais marcadas para 01/12 passaram para 26/11. |
+| 01/12 e 03/12 | Sem aula. |
+| 10/12 | **Última aula, presencial no CIn:** todos mostram onde chegaram, 5 minutos cada. |
+| 13/12, 23h59 | **Entrega final, para todos:** o repositório com a versão final do experimento, o `REGISTRO.md` e o resto do pacote descrito na [entrega final](/materiais/entrega-final/). Depois disso sai a galeria pública de experimentos. |
 
 A sua data de teste, a de apresentação final e os seus prazos aparecem na [página do movimento 3](/experimento/).
 
@@ -97,7 +96,7 @@ O link do experimento acessível, salvo na [página do movimento 3](/experimento
 - como usar (ou instalar), passo a passo;
 - **o que você espera que aconteça** quando a turma usar — escrito antes, para ser confrontado depois.
 
-### Depois do teste, até 03/12 (23h59, para todos)
+### Depois do teste, até 13/12 (23h59, para todos)
 
 Um arquivo `REGISTRO.md`, no mesmo repositório, em três partes:
 
@@ -109,7 +108,7 @@ Um arquivo `REGISTRO.md`, no mesmo repositório, em três partes:
 
 Feche com uma linha: **a pergunta sobre o futuro ficou mais clara, mais confusa, ou mudou?**
 
-A versão final do experimento, no mesmo link, também vale até 03/12, 23h59.
+A versão final do experimento, no mesmo link, também vale até 13/12, 23h59, junto com o resto da [entrega final](/materiais/entrega-final/): o processo, o relatório da sua IA, o handoff, as apresentações e o material de divulgação.
 
 ### Na apresentação final (30 minutos)
 
