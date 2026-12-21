@@ -1,0 +1,815 @@
+/* ============================================================================
+   SHOWROOM · Tendências em Mídia e Interação 2026.2
+   Depende de tokens.css e base.css (cópias fiéis do site da disciplina).
+   Tudo o que é próprio desta peça leva o prefixo `sr-`, para conviver com o
+   base.css quando a pasta for para dentro do site. Nenhuma cor solta: só tokens.
+
+   Gramática de página: catálogo de exposição.
+     abertura   título, olho e o livro-caixa dos números (cada linha é link para
+                o que o número conta); logo abaixo, a tira de nove fatias (uma
+                por experimento), em sangria, com o número em cima de cada uma;
+     galeria    nove pranchas do mesmo tamanho, alternando a sangria (esquerda,
+                direita), com o número e a legenda no entalhe que sobra;
+     mural      as oito pranchas dos mapas do professor, em sangria, numa fila
+                de altura igual, abrindo a seção das skills e dos mapas;
+     casos      em «O que se aprendeu», a tese que enumera experimentos vira uma
+                fileira de capas em miniatura, cada uma com o caso e o título;
+     ficha      página do experimento: margem de rótulos à esquerda, texto na
+                coluna de leitura, imagens em filas de altura igual.
+
+   Numerais, um sinal para cada coisa: o grande e cinza é do experimento (galeria,
+   ficha, vizinhos); o movimento leva o número no corpo do próprio nome; lista
+   ordenada (lições, passos do método) leva o numeral pequeno em mono.
+   ============================================================================ */
+
+/* WebKit: `text-wrap: pretty` em item de grade já travou aba em produção.
+   O base.css aplica `pretty` a p e li; aqui volta ao normal. */
+p, li { text-wrap: wrap; }
+
+body { overflow-wrap: break-word; }
+.sr-nq { white-space: nowrap; }
+
+/* ------------------------------------------------------------------- TOPO
+   O Safari anterior ao 18 só entende o desfoque com prefixo. */
+.topo { -webkit-backdrop-filter: saturate(1.4) blur(12px); }
+.topo .marca, .topo nav a { white-space: nowrap; }
+/* O botão de tema fica depois do menu (no site ele mora dentro do <nav>). */
+.topo__interno > .tema-btn { margin-left: calc(var(--s-2) * -1); }
+@media (max-width: 1100px) { .topo nav { gap: var(--s-4); } }
+@media (max-width: 960px) {
+  /* Marca e menu não cabem numa linha abaixo de 960 px: viram duas, sem quebrar
+     palavra. A linha da marca (com o botão de tema) rola com a página; só a
+     linha de seções fica presa, em fundo opaco. Em 390 a barra de duas linhas
+     tomava 114 px de uma tela de 664. */
+  .topo { top: -48px; background: var(--bg); backdrop-filter: none; -webkit-backdrop-filter: none; }
+  .topo__interno { flex-wrap: wrap; padding-block: 0; gap: 0 var(--s-4); }
+  .topo .marca { order: 1; height: 48px; min-height: 48px; }
+  .topo__interno > .tema-btn { order: 2; margin-left: auto; width: 36px; height: 36px; }
+  .topo nav {
+    order: 3; flex: 1 0 100%; margin-left: 0;
+    justify-content: flex-start; gap: var(--s-5);
+    border-top: var(--border); padding-top: 0; min-height: var(--alvo-min);
+  }
+  .topo nav a { display: inline-flex; align-items: center; min-height: var(--alvo-min); }
+}
+@media (max-width: 720px) { .topo nav { gap: var(--s-4); } }
+@media (max-width: 420px) { .topo nav { gap: var(--s-3); } }
+@media (pointer: coarse) { .topo__interno > .tema-btn { width: var(--alvo-min); height: var(--alvo-min); } }
+/* Abaixo de 390 px, com o botão de toque de 44 px, a marca a 18 px empurrava o botão
+   para uma linha só dele (cabeçalho de 138 px). A 16 px os dois cabem na mesma linha. */
+@media (max-width: 389px) { .topo .marca { font-size: 16px; } .topo__interno { gap: 0 var(--s-3); } }
+
+/* A barra presa não pode cobrir o destino de uma âncora. */
+.sr-secao, .sr-metodo, .sr-h3[id], .sr-prancha { scroll-margin-top: calc(var(--altura-topo, 64px) + var(--s-3)); }
+@media (max-width: 960px) { .sr-secao, .sr-metodo, .sr-h3[id], .sr-prancha { scroll-margin-top: calc(var(--alvo-min) + var(--s-4)); } }
+
+/* A pílula de marca do base.css mistura a borda com transparência (sai um
+   vermelho que não é o do token) e mantém o fundo claro no tema escuro, onde a
+   letra clara some. Aqui a borda é token; no escuro, o fundo que o site usa em hub.css. */
+.pilula--marca { border-color: var(--brand-wash-2); }
+:root[data-tema="escuro"] .pilula--marca { background: #2a1c1b; border-color: var(--hairline-strong); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-tema="claro"]) .pilula--marca { background: #2a1c1b; border-color: var(--hairline-strong); }
+}
+/* Menu no celular: os cinco itens numa linha, de 360 px em diante. Um rótulo tem
+   versão curta. Abaixo de 360 px nem assim cabem (faltam 25 px em 320): sai
+   «Movimentos», a seção que fica entre duas vizinhas do menu. */
+.sr-nav__c { display: none; }
+@media (max-width: 520px) {
+  .sr-nav__l { display: none; }
+  .sr-nav__c { display: inline; }
+}
+@media (max-width: 359px) { .topo nav a[href$="#movimentos"] { display: none; } }
+
+/* --------------------------------------------------------------- ABERTURA */
+.sr-abre { padding-block: var(--s-6) 0; }
+.sr-abre__grade {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--s-8);
+  align-items: end;
+}
+.sr-abre h1 {
+  font-size: clamp(2.6rem, 1.4rem + 3.9vw, 4.75rem);
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  line-height: 0.94;
+}
+.sr-abre h1 em { font-style: normal; color: var(--brand); }
+.sr-edicao { color: var(--numeral); white-space: nowrap; }
+.sr-abre .olho { margin-top: var(--s-5); font-size: 1.25rem; line-height: 1.55; max-width: 29em; }
+
+.sr-credito {
+  list-style: none; padding: 0;
+  margin-top: var(--s-5);
+  display: grid; grid-template-columns: auto auto; justify-content: start;
+  gap: var(--s-1) var(--s-6);
+  font-size: 0.9375rem;
+  color: var(--fg-muted);
+}
+.sr-credito li { max-width: none; }
+.sr-credito li:first-child { font-family: var(--font-mono); letter-spacing: 0.02em; color: var(--fg-body); }
+
+/* Livro-caixa: o número alinhado à direita numa coluna só, o que ele conta ao lado. */
+.sr-numeros { list-style: none; padding: 0; border-top: var(--border-strong); }
+.sr-numeros li { border-bottom: var(--border); max-width: none; }
+/* Cada linha leva ao que o número conta: uma seção desta página ou uma página do site. */
+.sr-numeros a {
+  display: grid;
+  grid-template-columns: 6.25rem minmax(0, 1fr);
+  gap: var(--s-4);
+  align-items: baseline;
+  padding-block: 0.4rem;
+  color: inherit;
+  text-decoration: none;
+}
+.sr-numeros a > span {
+  text-decoration: underline;
+  text-decoration-color: var(--hairline-strong);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.22em;
+}
+.sr-numeros a svg { display: inline-block; color: var(--fg-muted); vertical-align: -0.08em; width: 0.8em; height: 0.8em; }
+.sr-numeros a:hover b, .sr-numeros a:focus-visible b { color: var(--brand); }
+.sr-numeros a:hover span, .sr-numeros a:focus-visible span { color: var(--fg); text-decoration-color: var(--brand); }
+.sr-numeros a:hover svg { color: var(--brand); }
+.sr-numeros b {
+  font-family: var(--font-display);
+  font-size: 1.875rem;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: var(--tr-tight);
+  color: var(--fg);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.sr-numeros span { font-size: 0.9375rem; line-height: 1.38; color: var(--fg-body); }
+.sr-numeros li:last-child b { color: var(--brand); }
+
+/* A tira: nove fatias em sangria, uma por experimento. É índice, não vitrine de
+   cartões: a fatia é um recorte da capa (um trecho sem texto, onde a capa tem
+   um) e o número em cima dela leva à prancha. Com ponteiro, a fatia se abre na
+   proporção da capa, mostra a capa inteira e o título do experimento.
+   Os números ficam acima das fatias para caberem na primeira tela. */
+.sr-tira { --tira-h: clamp(8rem, 21vw, 19rem); margin-top: var(--s-5); }
+.sr-tira ol { list-style: none; padding: 0; display: flex; }
+.sr-tira li { flex: 1 1 0px; min-width: 0; max-width: none; }
+.sr-tira a { display: block; text-decoration: none; color: var(--fg-muted); }
+.sr-tira__img {
+  position: relative;
+  display: block;
+  height: var(--tira-h);
+  overflow: hidden;
+  background: var(--bg-soft);
+  /* Fio em cima e embaixo: dá borda à fatia que tem a cor da página (a ficha
+     branca no tema claro, as telas escuras no tema escuro). */
+  border-block: 1px solid var(--rule);
+}
+.sr-tira li + li .sr-tira__img { border-left: 1px solid var(--bg); }
+.sr-tira__f { width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: var(--ancora, 50%) 50%; }
+.sr-tira__c { display: none; }
+.sr-tira__n {
+  display: flex; align-items: baseline; gap: 0.75em;
+  font-family: var(--font-mono);
+  font-size: var(--t-xs);
+  padding: 0 0 var(--s-2) var(--s-2);
+  border-bottom: 2px solid transparent;
+  white-space: nowrap; overflow: hidden;
+}
+.sr-tira__n b { font-weight: 400; }
+.sr-tira__t { display: none; }
+.sr-tira a:hover .sr-tira__n, .sr-tira a:focus-visible .sr-tira__n { color: var(--brand); border-bottom-color: var(--brand); }
+@media (hover: hover) and (min-width: 900px) {
+  .sr-tira li { transition: flex-grow var(--dur-3) var(--ease), flex-basis var(--dur-3) var(--ease); }
+  .sr-tira li:hover, .sr-tira li:focus-within { flex: 0 0 calc(var(--tira-h) * var(--ar)); }
+  /* A capa inteira só entra na página (e só então é baixada, por ser
+     loading=lazy) quando o ponteiro ou o foco chega à tira. Antes disso não há
+     imagem escondida nem peso a mais na primeira carga. */
+  .sr-tira:hover .sr-tira__c, .sr-tira:focus-within .sr-tira__c {
+    display: block; position: absolute; inset: 0;
+    width: 100%; height: 100%; max-width: none; object-fit: cover;
+    opacity: 0;
+    transition: opacity var(--dur-2) var(--ease);
+  }
+  .sr-tira li:hover .sr-tira__c, .sr-tira li:focus-within .sr-tira__c { opacity: 1; }
+  @starting-style { .sr-tira li:hover .sr-tira__c, .sr-tira li:focus-within .sr-tira__c { opacity: 0; } }
+  .sr-tira__n { padding-left: var(--s-3); }
+  .sr-tira__t {
+    display: none;
+    font-family: var(--font-display); font-size: var(--t-sm); font-weight: 600;
+    letter-spacing: var(--tr-snug); color: var(--fg);
+    overflow: hidden; text-overflow: ellipsis;
+  }
+  .sr-tira li:hover .sr-tira__t, .sr-tira li:focus-within .sr-tira__t { display: block; }
+}
+
+@media (max-width: 1100px) {
+  .sr-abre { padding-block: var(--s-6) 0; }
+  .sr-abre__grade { grid-template-columns: 1fr; gap: var(--s-6); }
+  .sr-edicao { display: block; }
+  .sr-abre .olho { font-size: var(--t-md); line-height: 1.55; margin-top: var(--s-4); }
+  .sr-tira { margin-top: var(--s-6); }
+  .sr-numeros a { grid-template-columns: 5.25rem minmax(0, 1fr); gap: var(--s-3); padding-block: 0.6rem; }
+  .sr-numeros b { font-size: var(--t-xl); }
+  .sr-numeros span { font-size: 1rem; }
+  .sr-tira__n { justify-content: center; padding-left: 0; }
+}
+/* Até 1100 px (e em 390) a primeira tela é título e tira: a tira sobe para antes do olho. */
+@media (max-width: 1100px) {
+  .sr-abre { display: flex; flex-direction: column; }
+  .sr-abre__grade { display: contents; }
+  .sr-abre__texto, .sr-numeros { width: min(100% - 2 * var(--s-5), var(--page)); margin-inline: auto; }
+  .sr-abre__texto { display: contents; }
+  .sr-abre h1, .sr-abre .olho, .sr-credito { width: min(100% - 2 * var(--s-5), var(--page)); margin-inline: auto; }
+  .sr-abre h1 { order: 1; }
+  .sr-tira { order: 2; margin-top: var(--s-5); }
+  /* O olho tem medida máxima; fica ancorado na mesma margem do título, não centrado. */
+  .sr-abre .olho { order: 3; width: auto; max-width: min(29em, 100% - 2 * var(--s-5)); margin: var(--s-5) auto 0 var(--s-5); }
+  .sr-credito { order: 4; grid-template-columns: 1fr; }
+  .sr-numeros { order: 5; margin-top: var(--s-6); }
+}
+
+/* ----------------------------------------------------------------- SEÇÕES */
+.sr-secao { padding-block: var(--s-9) 0; }
+.sr-secao > .pagina > h2, .sr-titulo {
+  font-size: clamp(2rem, 1.3rem + 2.4vw, 3.25rem);
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  line-height: 1;
+  padding-bottom: var(--s-4);
+  border-bottom: var(--border-strong);
+}
+.sr-entrada { margin-top: var(--s-5); font-size: var(--t-md); line-height: 1.6; max-width: 34em; }
+.sr-h3 {
+  font-size: var(--t-xl);
+  letter-spacing: var(--tr-tight);
+  margin-top: var(--s-8);
+}
+@media (max-width: 720px) {
+  .sr-secao { padding-block: var(--s-8) 0; }
+  .sr-h3 { margin-top: var(--s-7); font-size: var(--t-lg); }
+  .sr-entrada { font-size: 1.0625rem; }
+}
+
+/* ------------------------------------------------------------- MOVIMENTOS
+   A mesma espinha numerada do site: número, o que cada estudante fez, o que
+   produziu. Três linhas, não três cartões. */
+.sr-mov { list-style: none; padding: 0; margin-top: var(--s-2); }
+.sr-mov__cab, .sr-mov > li {
+  display: grid;
+  grid-template-columns: var(--col-numero) minmax(0, 6fr) minmax(0, 5fr);
+  gap: var(--s-6);
+}
+.sr-mov__cab { padding-block: var(--s-4) var(--s-3); border-bottom: var(--border); }
+.sr-mov > li { padding-block: var(--s-6); border-bottom: var(--border); max-width: none; align-items: start; }
+.sr-mov__n {
+  font-family: var(--font-display);
+  font-size: var(--t-xl);
+  font-weight: 700;
+  line-height: var(--lh-snug);
+  letter-spacing: var(--tr-tight);
+  color: var(--numeral);
+}
+.sr-mov h3 { font-size: var(--t-xl); letter-spacing: var(--tr-tight); }
+.sr-mov p { margin-top: var(--s-2); font-size: 1.0625rem; max-width: 32em; }
+.sr-mov__prod { font-size: 1.0625rem; color: var(--fg); padding-top: 0.35rem; }
+.sr-mov .rotulo { display: none; }
+.sr-liga {
+  display: grid;
+  grid-template-columns: var(--col-numero) minmax(0, 1fr);
+  gap: var(--s-6);
+  padding-top: var(--s-6);
+}
+.sr-liga h3 { grid-column: 2; font-size: var(--t-lg); }
+.sr-liga p { grid-column: 2; font-size: var(--t-md); line-height: 1.6; max-width: 34em; margin-top: calc(var(--s-4) * -1); }
+@media (max-width: 900px) {
+  .sr-mov__cab { display: none; }
+  .sr-mov > li { grid-template-columns: 2rem minmax(0, 1fr); gap: var(--s-2) var(--s-3); padding-block: var(--s-5); }
+  .sr-mov__prod { grid-column: 2; padding-top: var(--s-3); }
+  .sr-mov .rotulo { display: block; margin-bottom: var(--s-1); }
+  .sr-liga { grid-template-columns: 1fr; gap: var(--s-3); }
+  .sr-liga h3, .sr-liga p { grid-column: 1; }
+  .sr-liga p { margin-top: 0; font-size: 1.0625rem; }
+}
+
+/* ---------------------------------------------------------------- GALERIA
+   Nove pranchas do mesmo tamanho (ninguém fica maior que ninguém). O que varia
+   é a sangria: ímpares saem pela esquerda, pares pela direita. No entalhe que
+   sobra ficam o número, o login, o tema e a legenda da capa. */
+.sr-pranchas { list-style: none; padding: 0; margin-top: var(--s-8); }
+.sr-prancha {
+  --col: calc(var(--page) / 12);
+  display: grid;
+  grid-template-columns:
+    minmax(var(--s-5), 1fr)
+    repeat(12, minmax(0, var(--col)))
+    minmax(var(--s-5), 1fr);
+  column-gap: 0;
+  row-gap: var(--s-5);
+  max-width: none;
+}
+.sr-prancha + .sr-prancha { margin-top: var(--s-10); }
+.sr-prancha__img {
+  grid-row: 1;
+  display: block;
+  width: 100%;
+  border: var(--border);
+  background: var(--bg-soft);
+  overflow: hidden;
+}
+.sr-prancha__img img { width: 100%; }
+/* Capa menor que a prancha não se estica: fica no tamanho dela, sobre o fundo da própria imagem. */
+.sr-prancha__img--passe { display: flex; justify-content: center; align-items: center; background: var(--passe, var(--bg-soft)); }
+.sr-prancha__img--passe img { width: min(100%, var(--w)); }
+.sr-prancha__n {
+  grid-row: 1; align-self: start;
+  display: grid; gap: var(--s-3);
+  max-width: none;
+}
+.sr-num {
+  font-family: var(--font-display);
+  font-size: clamp(5rem, 2rem + 7vw, 8.5rem);
+  font-weight: 700;
+  line-height: 0.78;
+  letter-spacing: -0.05em;
+  color: var(--numeral);
+  font-variant-numeric: tabular-nums;
+  margin-bottom: var(--s-3);
+}
+.sr-login { font-family: var(--font-mono); font-size: var(--t-sm); color: var(--fg); font-weight: 500; }
+.sr-autor, .sr-tema { font-size: var(--t-sm); line-height: 1.4; color: var(--fg-body); }
+/* O rótulo diz o que o login é («autoria»), no mesmo mono do rótulo do tema. */
+.sr-autor b, .sr-tema b { display: block; font-family: var(--font-mono); font-size: var(--t-xs); font-weight: 500; letter-spacing: var(--tr-wide); text-transform: uppercase; color: var(--fg-muted); }
+.sr-prancha__leg {
+  grid-row: 1; align-self: end;
+  font-size: 0.8125rem; line-height: 1.45; color: var(--fg-body);
+  max-width: none;
+}
+.sr-prancha h3 {
+  grid-row: 2;
+  font-size: var(--t-2xl);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.02;
+  padding-right: var(--s-6);
+}
+.sr-prancha h3 a { color: inherit; text-decoration: none; }
+.sr-prancha h3 a:hover { color: var(--brand); }
+.sr-prancha__corpo { grid-row: 2; }
+.sr-pergunta {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 300;
+  font-size: clamp(1.4rem, 1.1rem + 1vw, 1.9rem);
+  line-height: 1.3;
+  color: var(--fg);
+  max-width: 24em;
+}
+.sr-achado { margin-top: var(--s-4); font-size: 1.0625rem; max-width: 36em; }
+.sr-achado .rotulo { display: block; margin-bottom: var(--s-1); }
+.sr-prancha__pe { margin-top: var(--s-4); display: flex; flex-wrap: wrap; gap: var(--s-3) var(--s-4); align-items: center; }
+.sr-prancha__pe .pilula { font-size: 0.8125rem; }
+
+/* ímpar: prancha sangra à esquerda, entalhe à direita */
+.sr-prancha--e .sr-prancha__img { grid-column: 1 / 12; justify-self: end; border-left: 0; border-radius: 0 var(--r-md) var(--r-md) 0; }
+.sr-prancha--e .sr-prancha__n,
+.sr-prancha--e .sr-prancha__leg { grid-column: 12 / 14; padding-left: var(--s-5); }
+.sr-prancha--e h3 { grid-column: 2 / 6; }
+.sr-prancha--e .sr-prancha__corpo { grid-column: 6 / 12; }
+/* par: prancha sangra à direita, entalhe à esquerda */
+.sr-prancha--d .sr-prancha__img { grid-column: 4 / 15; justify-self: start; border-right: 0; border-radius: var(--r-md) 0 0 var(--r-md); }
+.sr-prancha--d .sr-prancha__n,
+.sr-prancha--d .sr-prancha__leg { grid-column: 2 / 4; padding-right: var(--s-5); }
+.sr-prancha--d h3 { grid-column: 4 / 8; }
+.sr-prancha--d .sr-prancha__corpo { grid-column: 8 / 14; }
+/* Janela muito larga: a área da prancha é (janela - 1240) / 2 + 10 colunas de
+   103,33 px, e chega a 1.400 px em 1.974 px de janela. Ela continua sangrando
+   até 2.021 px (1.424 px de largura). Em 2.022 px para em 1.400 px, já a uma
+   margem inteira (24 px) da borda, e só então ganha fio e canto nos quatro
+   lados: nunca há prancha emoldurada encostada na janela. */
+@media (min-width: 2022px) {
+  .sr-prancha__img { max-width: 1400px; border: var(--border) !important; border-radius: var(--r-md) !important; }
+}
+.sr-prancha:hover .sr-num, .sr-prancha:focus-within .sr-num { color: var(--brand); }
+.sr-num { transition: color var(--dur-1) var(--ease); }
+
+@media (max-width: 1000px) {
+  /* 390: a prancha ocupa a largura toda; embaixo, número e título numa linha,
+     depois a pergunta. A legenda da capa fecha o bloco. */
+  .sr-pranchas { margin-top: var(--s-6); }
+  .sr-prancha { display: flex; flex-direction: column; gap: 0; }
+  .sr-prancha + .sr-prancha { margin-top: var(--s-8); }
+  .sr-prancha > * { width: min(100% - 2 * var(--s-5), var(--page)); margin-inline: auto; }
+  .sr-prancha > .sr-prancha__img {
+    order: 1; width: 100%; max-width: none;
+    border-inline: 0 !important; border-radius: 0 !important;
+  }
+  .sr-prancha__n {
+    order: 2; margin-top: var(--s-4);
+    grid-template-columns: auto auto minmax(0, 1fr); align-items: baseline; gap: var(--s-3);
+    padding: 0 !important;
+  }
+  .sr-num { font-size: 3.25rem; line-height: 0.85; margin-bottom: 0; }
+  .sr-tema { font-size: var(--t-sm); }
+  .sr-autor b, .sr-tema b { display: inline; font-size: 0.8125rem; }
+  .sr-tema b { margin-right: 0.5em; }
+  .sr-prancha__pe .pilula { font-size: 0.9375rem; padding: 0.34em 0.75em; }
+  .sr-tema span { display: none; }
+  .sr-prancha h3 { order: 3; margin-top: var(--s-3); font-size: var(--t-xl); padding-right: 0; line-height: 1.08; }
+  .sr-prancha__corpo { order: 4; margin-top: var(--s-3); }
+  .sr-pergunta { font-size: 1.375rem; }
+  .sr-achado { font-size: 1rem; }
+  .sr-prancha__leg { order: 5; margin-top: var(--s-4); padding: var(--s-3) 0 0 !important; border-top: var(--border); font-size: 0.875rem; }
+}
+
+/* ------------------------------------------------------ MOVIMENTO 2
+   Abre com o mural: as pranchas dos mapas do professor, em sangria, numa fila
+   de altura igual (todas têm a mesma proporção). Cada uma amplia e traz, na
+   legenda, o link para a página do tema. */
+.sr-ir { margin-top: var(--s-4); font-family: var(--font-display); font-size: 1.0625rem; font-weight: 500; line-height: 1.4; max-width: 34em; }
+.sr-ir a { color: var(--fg); text-decoration-color: var(--brand); text-decoration-thickness: 1.5px; text-underline-offset: 0.24em; }
+.sr-ir a:hover { color: var(--brand); }
+.sr-ir svg { display: inline-block; color: var(--brand); vertical-align: -0.1em; }
+@media (pointer: coarse), (max-width: 720px) { .sr-ir a { display: inline-block; padding-block: 0.6em; } .sr-ir { margin-top: var(--s-2); } }
+
+.sr-mural {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--s-6) var(--s-5);
+  margin-top: var(--s-6);
+  padding-inline: var(--s-5);
+  max-width: 2000px; margin-inline: auto;
+}
+.sr-mural + .pagina > .sr-ir:first-child { margin-top: var(--s-6); }
+.sr-mural .sr-fig { flex: none; }
+.sr-mural figcaption { max-width: none; }
+.sr-mural figcaption a { display: block; font-family: var(--font-display); font-weight: 600; font-size: 0.9375rem; color: var(--fg); text-decoration-color: var(--brand); margin-bottom: 0.15rem; }
+.sr-mural figcaption a:hover { color: var(--brand); }
+.sr-mural figcaption span { display: block; }
+@media (max-width: 1100px) { .sr-mural { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 720px) {
+  /* 390: a fila se arrasta para o lado, com a prancha seguinte à vista. */
+  .sr-mural {
+    display: flex; gap: var(--s-4); align-items: flex-start;
+    margin-top: var(--s-5);
+    padding: var(--s-4) var(--s-5);
+    background: var(--bg-soft);
+    border-block: var(--border);
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    -webkit-overflow-scrolling: touch;
+  }
+  .sr-mural .sr-fig { flex: 0 0 80%; scroll-snap-align: center; }
+  .sr-mural figcaption a { padding-block: 0.5em; margin-bottom: 0; font-size: 1rem; }
+  .sr-mural figcaption span { font-size: 0.9375rem; }
+}
+
+/* Skills e mapas da turma, lado a lado: lista densa, uma linha por achado. */
+.sr-duo { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-8); align-items: start; margin-top: var(--s-2); }
+.sr-duo > div > .sr-h3 { margin-top: var(--s-7); }
+.sr-duo .sr-entrada { font-size: 1.0625rem; margin-top: var(--s-3); }
+/* O rótulo de uma lista é meia frase do texto («O que algumas trouxeram de
+   próprio»): fica em mono, sem a caixa alta do .rotulo, que cansa em frase
+   longa. Em 390 é lido como texto corrido e sobe para 15 px. */
+.sr-lista__rot { margin-top: var(--s-6); font-size: 0.8125rem; letter-spacing: 0.01em; text-transform: none; }
+@media (max-width: 720px) { .sr-lista__rot { font-size: 0.9375rem; letter-spacing: 0; color: var(--fg-body); } }
+.sr-lista { list-style: none; padding: 0; margin-top: var(--s-2); border-top: var(--border-strong); }
+.sr-lista li { padding-block: var(--s-3); border-bottom: var(--border); max-width: none; }
+.sr-lista b { display: block; font-family: var(--font-display); font-size: 1.0625rem; font-weight: 600; letter-spacing: var(--tr-snug); color: var(--fg); margin-bottom: 0.1rem; }
+.sr-lista p { font-size: 1rem; line-height: 1.55; max-width: 36em; }
+.sr-lista__rot + .sr-teses { margin-top: var(--s-2); }
+@media (max-width: 900px) {
+  .sr-duo { grid-template-columns: 1fr; gap: 0; }
+}
+
+/* -------------------------------------------------- AFIRMAÇÕES COM LASTRO
+   A frase que se sustenta em corpo de título; o dado que a sustenta, embaixo. */
+.sr-teses { list-style: none; padding: 0; margin-top: var(--s-5); border-top: var(--border-strong); }
+.sr-teses > li {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: var(--s-6);
+  padding-block: var(--s-5);
+  border-bottom: var(--border);
+  align-items: baseline;
+  max-width: none;
+}
+.sr-teses h4 { font-size: var(--t-lg); line-height: 1.18; letter-spacing: var(--tr-snug); }
+.sr-teses p { font-size: 1.0625rem; max-width: 36em; }
+.sr-fala { font-family: var(--font-serif); font-style: italic; font-size: 1.16em; line-height: 1.3; color: var(--fg); }
+.sr-teses--g h4 { font-size: clamp(1.5rem, 1.2rem + 0.9vw, 1.9rem); line-height: 1.1; letter-spacing: var(--tr-tight); font-weight: 700; }
+.sr-teses--g > li { padding-block: var(--s-6); }
+/* Link dentro do texto: cor do corpo e sublinhado fino. O vermelho só entra com
+   o ponteiro ou o foco, para o parágrafo não ficar picado. */
+.sr-teses p a, .sr-casos__exp {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--rule-control);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.22em;
+}
+.sr-teses p a:hover, .sr-teses p a:focus-visible,
+.sr-casos__exp:hover, .sr-casos__exp:focus-visible,
+.sr-casos li:hover .sr-casos__exp { color: var(--brand-strong); text-decoration-color: var(--brand); }
+@media (pointer: coarse) { .sr-teses p a { padding-block: 0.35em; } }
+
+/* Casos: a tese que enumera experimentos mostra cada um com a capa em miniatura.
+   Em cima a capa, embaixo o caso e o título do experimento, que leva à ficha. */
+.sr-casos {
+  list-style: none; padding: 0;
+  margin-top: var(--s-4);
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--s-5) var(--s-4);
+  max-width: 45rem;
+}
+.sr-casos__img { display: block; border: var(--border); border-radius: var(--r-sm); overflow: hidden; background: var(--bg-soft); }
+.sr-casos__img img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+.sr-casos p { margin-top: var(--s-2); font-size: 0.9375rem; line-height: 1.45; }
+.sr-casos__exp {
+  display: inline-block; margin-top: 0.2rem; padding-block: 0.15em;
+  font-family: var(--font-display); font-size: 0.9375rem; font-weight: 600; line-height: 1.3;
+  color: var(--fg);
+}
+@media (max-width: 900px) {
+  .sr-teses > li { grid-template-columns: 1fr; gap: var(--s-2); padding-block: var(--s-4); }
+  .sr-teses--g > li { padding-block: var(--s-5); }
+  .sr-teses--g h4 { font-size: 1.5rem; }
+  .sr-teses h4 { font-size: 1.25rem; }
+  .sr-teses p { font-size: 1rem; }
+  .sr-casos p { font-size: 0.9375rem; }
+}
+@media (max-width: 620px) {
+  .sr-casos { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-4) var(--s-3); }
+}
+@media (pointer: coarse) { .sr-casos__exp { display: inline-flex; align-items: center; min-height: var(--alvo-min); margin-top: 0; } }
+
+/* Lições: uma linha por lição, com o numeral pequeno em mono dos passos do
+   método. Lista ordenada não leva o numeral grande, que é do experimento. */
+.sr-licoes { list-style: none; padding: 0; margin-top: var(--s-5); border-top: var(--border-strong); counter-reset: licao; }
+.sr-licoes li {
+  counter-increment: licao;
+  display: grid;
+  grid-template-columns: var(--col-numero) minmax(0, 1fr);
+  gap: var(--s-6);
+  align-items: baseline;
+  padding-block: var(--s-4);
+  border-bottom: var(--border);
+  font-family: var(--font-display);
+  font-size: var(--t-lg);
+  font-weight: 500;
+  line-height: 1.32;
+  letter-spacing: var(--tr-snug);
+  color: var(--fg);
+  max-width: none;
+}
+.sr-licoes li::before {
+  content: counter(licao, decimal-leading-zero);
+  font-family: var(--font-mono);
+  font-size: var(--t-sm);
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--brand-strong);
+}
+@media (max-width: 900px) {
+  .sr-licoes li { grid-template-columns: 2rem minmax(0, 1fr); gap: var(--s-3); font-size: 1.125rem; }
+}
+
+/* ----------------------------------------------------------------- MÉTODO
+   Roteiro em onze passos, em duas colunas que se leem de cima para baixo. */
+.sr-metodo { margin-top: var(--s-9); background: var(--bg-soft); border-block: var(--border); padding-block: var(--s-9); }
+.sr-metodo .sr-titulo { border-bottom: 0; padding-bottom: 0; }
+.sr-metodo__cab { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--s-6); align-items: end; padding-bottom: var(--s-5); border-bottom: var(--border-strong); }
+.sr-metodo__cab .olho { font-size: clamp(1.35rem, 1.1rem + 0.9vw, 1.75rem); line-height: 1.3; color: var(--fg); }
+.sr-passos { list-style: none; padding: 0; margin-top: var(--s-2); columns: 2; column-gap: var(--s-8); counter-reset: passo; }
+.sr-passos li {
+  counter-increment: passo;
+  break-inside: avoid;
+  display: grid;
+  grid-template-columns: 2.5rem minmax(0, 1fr);
+  gap: var(--s-3);
+  align-items: baseline;
+  padding-block: var(--s-4);
+  border-bottom: var(--border);
+  font-size: 1.0625rem;
+  line-height: 1.55;
+  max-width: none;
+}
+.sr-passos li::before {
+  content: counter(passo, decimal-leading-zero);
+  font-family: var(--font-mono);
+  font-size: var(--t-sm);
+  color: var(--brand-strong);
+  font-weight: 500;
+}
+@media (max-width: 900px) {
+  .sr-metodo { margin-top: var(--s-8); padding-block: var(--s-7); }
+  .sr-metodo__cab { grid-template-columns: 1fr; gap: var(--s-3); }
+  .sr-metodo__cab .olho { font-size: 1.375rem; }
+  .sr-passos { columns: 1; }
+  .sr-passos li { grid-template-columns: 2rem minmax(0, 1fr); font-size: 1rem; }
+}
+
+/* ------------------------------------------------------------------ RODAPÉ */
+.sr-rodape { padding-block: var(--s-7) var(--s-8); font-size: 0.9375rem; color: var(--fg-muted); }
+.sr-rodape p { max-width: 38em; }
+.sr-rodape p + p { margin-top: var(--s-2); }
+.sr-rodape strong { font-family: var(--font-display); }
+.sr-metodo + .sr-rodape { border-top: 0; }
+.sr-rodape--fio { border-top: var(--border-strong); margin-top: var(--s-9); }
+
+/* ====================================================== PÁGINA DO EXPERIMENTO */
+.sr-trilha {
+  display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-5);
+  padding-block: var(--s-4);
+  font-size: var(--t-sm);
+  border-bottom: var(--border);
+}
+.sr-trilha a { color: var(--fg-body); text-decoration: none; font-weight: 500; display: inline-flex; align-items: center; min-height: var(--alvo-min); }
+.sr-trilha a:hover { color: var(--brand); }
+.sr-trilha__pos { margin-left: auto; font-family: var(--font-mono); font-size: var(--t-xs); color: var(--fg-muted); }
+
+.sr-exp {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--s-5);
+}
+.sr-exp__cab { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; padding-block: var(--s-7) var(--s-6); align-items: start; }
+.sr-exp__cab .sr-num { grid-column: 1 / 3; grid-row: 1 / 3; margin: 0; }
+.sr-exp__cab h1 {
+  grid-column: 3 / 9;
+  font-size: clamp(2.4rem, 1.4rem + 3.6vw, 4.25rem);
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  line-height: 0.96;
+}
+.sr-exp__cab .sr-pergunta { grid-column: 3 / 9; margin-top: var(--s-5); font-size: clamp(1.5rem, 1.1rem + 1.4vw, 2.25rem); line-height: 1.3; max-width: none; }
+.sr-exp__meta { grid-column: 9 / 13; grid-row: 1 / 3; align-self: end; border-top: var(--border-strong); }
+.sr-exp__meta > div { padding-block: var(--s-3); border-bottom: var(--border); }
+.sr-exp__meta dt, .sr-rot {
+  font-family: var(--font-mono);
+  font-size: var(--t-xs);
+  letter-spacing: var(--tr-wide);
+  text-transform: uppercase;
+  color: var(--fg-muted);
+  font-weight: 500;
+}
+.sr-exp__meta dd { margin: 0.2rem 0 0; font-size: 1rem; line-height: 1.45; color: var(--fg); }
+.sr-exp__meta dd.sr-login { font-size: 1rem; }
+
+.sr-capa { grid-column: 1 / -1; margin: 0; }
+.sr-capa a { display: block; border: var(--border); border-radius: var(--r-md); overflow: hidden; background: var(--bg-soft); }
+.sr-capa img { width: 100%; }
+.sr-capa figcaption, .sr-fig figcaption { margin-top: var(--s-2); font-size: 0.875rem; line-height: 1.45; color: var(--fg-body); }
+.sr-capa figcaption, .sr-fig figcaption { max-width: 38em; }
+/* Capa pequena não se estica: fica no tamanho dela, sobre o fundo da própria imagem. */
+.sr-capa--passe a { display: flex; justify-content: center; background: var(--passe, var(--bg-soft)); }
+.sr-capa--passe img { width: min(100%, var(--w)); }
+
+.sr-campos { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; margin-top: var(--s-8); border-top: var(--border-strong); }
+.sr-campo { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; padding-block: var(--s-5); border-bottom: var(--border); align-items: baseline; }
+.sr-campo .sr-rot { grid-column: 1 / 3; margin: 0; line-height: 1.5; }
+.sr-campo__txt { grid-column: 3 / 10; }
+.sr-campo__txt p { font-size: var(--t-md); line-height: 1.62; max-width: 34em; }
+.sr-campo__txt p + p { margin-top: var(--s-4); }
+.sr-campo__txt p.sr-virada {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 300;
+  font-size: clamp(1.35rem, 1.15rem + 0.7vw, 1.7rem);
+  line-height: 1.32;
+  color: var(--fg);
+  max-width: 28em;
+}
+.sr-links { display: flex; flex-wrap: wrap; gap: var(--s-3); align-items: center; }
+.sr-links .botao svg { flex: none; }
+.sr-campo__obs { font-size: 0.9375rem; color: var(--fg-muted); margin-top: var(--s-2); }
+.sr-campo__obs code { white-space: nowrap; }
+@media (pointer: coarse), (max-width: 720px) {
+  .sr-prancha__pe a, .sr-prancha h3 a { display: inline-flex; align-items: center; min-height: var(--alvo-min); }
+  .sr-prancha h3 a { min-height: 0; display: inline; }
+}
+
+.sr-imagens { grid-column: 1 / -1; margin-top: var(--s-9); }
+.sr-imagens h2 {
+  font-size: clamp(1.75rem, 1.2rem + 1.8vw, 2.5rem);
+  font-weight: 700; letter-spacing: -0.03em; line-height: 1;
+  padding-bottom: var(--s-4); border-bottom: var(--border-strong);
+}
+.sr-imagens__nota { margin-top: var(--s-4); font-size: 1rem; color: var(--fg-body); max-width: 44em; }
+/* Fila de altura igual: cada figura cresce na proporção da própria imagem
+   (flex-grow = largura/altura), então todas da fila fecham na mesma altura. */
+.sr-fila {
+  display: flex; gap: var(--s-5); align-items: flex-start;
+  margin-top: var(--s-6);
+  max-width: min(100%, calc(var(--soma) * 44rem));
+}
+.sr-fila__tira { display: contents; }
+.sr-fig { flex: var(--a) 1 0%; min-width: 0; margin: 0; }
+.sr-fig > a { display: block; border: var(--border); border-radius: var(--r-sm); overflow: hidden; background: var(--bg-soft); cursor: zoom-in; }
+.sr-fig img { width: 100%; }
+
+.sr-vizinhos { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-5); margin-top: var(--s-9); border-top: var(--border-strong); }
+.sr-vizinhos a {
+  display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--s-1) var(--s-4); align-items: baseline;
+  padding-block: var(--s-5);
+  text-decoration: none; color: var(--fg);
+}
+.sr-vizinhos a[rel="next"] { text-align: right; grid-template-columns: minmax(0, 1fr) auto; }
+.sr-vizinhos .sr-rot { grid-column: 1 / -1; }
+.sr-vizinhos b { font-family: var(--font-display); font-size: var(--t-2xl); font-weight: 700; color: var(--numeral); line-height: 1; }
+.sr-vizinhos span:last-child { font-family: var(--font-display); font-size: var(--t-lg); font-weight: 600; letter-spacing: var(--tr-snug); line-height: 1.15; }
+.sr-vizinhos a:hover span:last-child, .sr-vizinhos a:hover b { color: var(--brand); }
+.sr-vizinhos a[rel="next"] b { order: 2; }
+
+@media (max-width: 900px) {
+  .sr-exp { display: block; }
+  .sr-exp__cab { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--s-3) var(--s-4); padding-block: var(--s-5); align-items: start; }
+  .sr-exp__cab .sr-num { grid-column: 1; grid-row: 1; font-size: 3.6rem; line-height: 0.82; }
+  .sr-exp__cab h1 { grid-column: 2; }
+  .sr-exp__cab .sr-pergunta { grid-column: 1 / -1; margin-top: var(--s-2); font-size: 1.5rem; }
+  .sr-exp__meta { grid-column: 1 / -1; grid-row: auto; margin-top: var(--s-3); }
+  /* a capa sangra nas duas bordas */
+  .sr-capa { margin-inline: calc(var(--s-5) * -1); }
+  .sr-capa a { border-inline: 0; border-radius: 0; }
+  .sr-capa figcaption { padding-inline: var(--s-5); }
+  .sr-campos { display: block; margin-top: var(--s-6); }
+  .sr-campo { display: block; padding-block: var(--s-4); }
+  .sr-campo .sr-rot { margin-bottom: var(--s-2); }
+  .sr-campo__txt p { font-size: 1.0625rem; line-height: 1.6; }
+  .sr-campo__txt p.sr-virada { font-size: 1.375rem; }
+  .sr-imagens { margin-top: var(--s-8); }
+  /* 390: paisagem em largura cheia, uma por linha; telas de celular numa tira
+     que se arrasta para o lado, como numa loja de aplicativos. */
+  .sr-fila { display: block; max-width: none; margin-top: 0; }
+  .sr-fila > .sr-fig { margin-top: var(--s-5); }
+  .sr-fila__tira {
+    display: flex; gap: var(--s-4); align-items: flex-start;
+    margin: var(--s-5) calc(var(--s-5) * -1) 0;
+    padding: var(--s-4) var(--s-5);
+    background: var(--bg-soft);
+    border-block: var(--border);
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    -webkit-overflow-scrolling: touch;
+  }
+  .sr-fila__tira .sr-fig { flex: 0 0 68%; scroll-snap-align: center; }
+  .sr-fila__tira .sr-fig:only-child { flex-basis: 68%; margin-inline: auto; }
+  .sr-fig > a { cursor: pointer; }
+  .sr-vizinhos { grid-template-columns: 1fr; gap: 0; margin-top: var(--s-8); }
+  .sr-vizinhos a + a { border-top: var(--border); }
+  .sr-vizinhos a[rel="next"] { text-align: left; grid-template-columns: auto minmax(0, 1fr); }
+  .sr-vizinhos a[rel="next"] b { order: 0; }
+  .sr-vizinhos span:last-child { font-size: 1.25rem; }
+}
+
+/* ------------------------------------------------------------- AMPLIAÇÃO
+   A imagem tem limite definido: a altura da janela menos o rodapé (que o
+   showroom.js mede e grava em --sr-luz-pe) e menos o respiro do palco. Com
+   `max-height: 100%` a imagem alta não se reduzia dentro da célula da grade e
+   saía cortada, com a legenda por cima. */
+.sr-luz {
+  --sr-luz-pe: 5.5rem;
+  --sr-luz-topo: var(--s-5);
+  --sr-luz-base: var(--s-3);
+  border: 0; padding: 0; margin: 0;
+  max-width: none; max-height: none;
+  width: 100vw; height: 100vh; height: 100dvh;
+  background: var(--ink-900);
+  color: #f4efee;
+  overflow: hidden;
+}
+.sr-luz::backdrop { background: transparent; }
+.sr-luz[open] { display: flex; flex-direction: column; }
+.sr-luz__img {
+  flex: 1 1 auto; min-height: 0;
+  display: flex; align-items: center; justify-content: center;
+  padding: var(--sr-luz-topo) var(--s-5) var(--sr-luz-base);
+  overflow: hidden;
+  cursor: zoom-out;
+}
+.sr-luz__img img {
+  display: block;
+  width: auto; height: auto;
+  max-width: calc(100vw - 2 * var(--s-5));
+  max-height: calc(100vh - var(--sr-luz-pe) - var(--sr-luz-topo) - var(--sr-luz-base));
+  max-height: calc(100dvh - var(--sr-luz-pe) - var(--sr-luz-topo) - var(--sr-luz-base));
+  object-fit: contain;
+  border-radius: var(--r-xs);
+}
+.sr-luz__pe { flex: none; display: flex; gap: var(--s-4) var(--s-5); align-items: center; padding: var(--s-2) var(--s-5) var(--s-4); }
+.sr-luz__pe p { flex: 1 1 auto; min-width: 0; font-size: 0.9375rem; line-height: 1.45; color: #cdc4c3; max-width: 60em; margin-right: auto; }
+.sr-luz__pe p a { color: #f4efee; text-decoration-color: var(--brand-lift); }
+.sr-luz__pe p a::after { content: ": "; }
+.sr-luz__pe p span { display: inline; }
+/* Só aparece quando a imagem ficou a menos de 80% do tamanho real para caber na janela (o showroom.js decide). */
+.sr-luz__real { flex: none; font-size: var(--t-sm); color: #f4efee; white-space: nowrap; text-decoration-color: #6f6564; text-decoration-thickness: 1px; text-underline-offset: 0.22em; }
+.sr-luz__real:hover { color: var(--brand-lift); text-decoration-color: var(--brand-lift); }
+.sr-luz__real:focus-visible { outline: 2px solid var(--brand-lift); outline-offset: 2px; }
+.sr-luz__real[hidden] { display: none; }
+.sr-luz__pos { flex: none; font-family: var(--font-mono); font-size: var(--t-xs); color: #cdc4c3; white-space: nowrap; }
+.sr-luz__nav { flex: none; display: flex; gap: var(--s-2); }
+.sr-luz__bt { flex: none; font-family: var(--font-display); font-weight: 600; font-size: var(--t-sm); padding: 0.62em 1.05em; border-radius: var(--r-sm); border: 1px solid #6f6564; background: transparent; color: #f4efee; cursor: pointer; white-space: nowrap; }
+.sr-luz__bt:hover { border-color: var(--brand-lift); color: var(--brand-lift); }
+.sr-luz__bt:focus-visible { outline: 2px solid var(--brand-lift); outline-offset: 2px; }
+
+/* SVG de traço fino em densidade 1 (WebKit some com o fio de 1 px) */
+@media (resolution < 1.5dppx) { .botao svg { stroke-width: 2.2; } }

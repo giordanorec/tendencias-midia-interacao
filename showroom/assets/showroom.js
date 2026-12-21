@@ -1,0 +1,113 @@
+/* Showroom: botão de tema e ampliação das imagens. Sem dependência.
+   Tema: o mesmo botão e a mesma chave ("tema") do site da disciplina.
+   Ampliação: em tela larga, o clique abre a imagem num <dialog>, com a legenda, a posição
+   (n de N) e os botões Anterior, Próxima e Fechar; as setas do teclado também trocam, Esc fecha.
+   Quando a imagem cabe na janela só a menos de 80% do tamanho (tela de celular alta, captura
+   larga em janela pequena), o rodapé ganha o link «Abrir no tamanho real», que abre o próprio
+   arquivo em outra aba.
+   Em tela estreita não faz nada: o link abre o próprio arquivo, e o aparelho amplia com os dedos.
+   Nenhum caminho é montado aqui: o endereço vem do href que o navegador já resolveu. */
+(function () {
+  "use strict";
+
+  /* ---- tema ---- */
+  var raiz = document.documentElement;
+  var btn = document.getElementById("tema");
+  if (btn) btn.addEventListener("click", function () {
+    var escuroAgora = raiz.getAttribute("data-tema") === "escuro" ||
+      (!raiz.getAttribute("data-tema") && window.matchMedia("(prefers-color-scheme: dark)").matches);
+    var novo = escuroAgora ? "claro" : "escuro";
+    raiz.setAttribute("data-tema", novo);
+    try { localStorage.setItem("tema", novo); } catch (e) {}
+  });
+
+  /* ---- ampliação ---- */
+  var links = Array.prototype.slice.call(document.querySelectorAll("a[data-ampliar]"));
+  if (!links.length || !("HTMLDialogElement" in window)) return;
+  var largo = window.matchMedia("(min-width: 901px)");
+
+  function el(tag, cls, texto) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (texto) e.textContent = texto;
+    return e;
+  }
+  function botao(texto) {
+    var b = el("button", "sr-luz__bt", texto);
+    b.type = "button";
+    return b;
+  }
+
+  var dlg = el("dialog", "sr-luz");
+  dlg.setAttribute("aria-label", "Imagem ampliada");
+  var palco = el("div", "sr-luz__img");
+  var img = el("img"); img.alt = "";
+  var pe = el("div", "sr-luz__pe");
+  var leg = el("p");
+  var real = el("a", "sr-luz__real", "Abrir no tamanho real");
+  real.target = "_blank";
+  real.rel = "noopener";
+  real.hidden = true;
+  var pos = el("span", "sr-luz__pos");
+  pos.setAttribute("aria-live", "polite");
+  var nav = el("div", "sr-luz__nav");
+  var antes = botao("Anterior"), depois = botao("Próxima"), fechar = botao("Fechar");
+  palco.appendChild(img);
+  nav.appendChild(antes); nav.appendChild(depois); nav.appendChild(fechar);
+  pe.appendChild(leg); pe.appendChild(real); pe.appendChild(pos); pe.appendChild(nav);
+  dlg.appendChild(palco); dlg.appendChild(pe);
+  document.body.appendChild(dlg);
+  if (links.length < 2) { antes.hidden = true; depois.hidden = true; pos.hidden = true; }
+
+  /* A imagem é limitada pela altura da janela menos o rodapé: a altura do rodapé vai para o CSS. */
+  function medirPe() { dlg.style.setProperty("--sr-luz-pe", pe.offsetHeight + "px"); }
+  /* O link só existe enquanto a imagem está na tela a menos de 80% do tamanho do arquivo:
+     acima disso o que ele mostraria a mais não compensa mais um controle no rodapé. */
+  function medirReal() {
+    var reduzida = img.naturalWidth > 0 && img.clientWidth > 0 && img.clientWidth < img.naturalWidth * 0.8;
+    if (real.hidden === !reduzida) return;
+    real.hidden = !reduzida;
+    medirPe();
+  }
+  if ("ResizeObserver" in window) new ResizeObserver(medirPe).observe(pe);
+  window.addEventListener("resize", function () { medirPe(); medirReal(); });
+  img.addEventListener("load", medirReal);
+
+  var atual = -1;
+  function mostrar(i) {
+    atual = (i + links.length) % links.length;
+    var a = links[atual];
+    var fig = a.closest("figure");
+    var cap = fig ? fig.querySelector("figcaption") : null;
+    real.hidden = true;
+    real.href = a.href;
+    img.src = a.href;
+    while (leg.firstChild) leg.removeChild(leg.firstChild);
+    if (cap) Array.prototype.forEach.call(cap.childNodes, function (n) { leg.appendChild(n.cloneNode(true)); });
+    pos.textContent = (atual + 1) + " de " + links.length;
+    medirPe();
+  }
+  links.forEach(function (a, i) {
+    a.addEventListener("click", function (ev) {
+      if (!largo.matches || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.button !== 0) return;
+      ev.preventDefault();
+      mostrar(i);
+      dlg.showModal();
+      medirPe();
+      fechar.focus();
+    });
+  });
+  palco.addEventListener("click", function () { dlg.close(); });
+  fechar.addEventListener("click", function () { dlg.close(); });
+  antes.addEventListener("click", function () { mostrar(atual - 1); });
+  depois.addEventListener("click", function () { mostrar(atual + 1); });
+  dlg.addEventListener("keydown", function (ev) {
+    if (ev.key === "ArrowRight") { mostrar(atual + 1); ev.preventDefault(); }
+    if (ev.key === "ArrowLeft") { mostrar(atual - 1); ev.preventDefault(); }
+  });
+  dlg.addEventListener("close", function () {
+    img.removeAttribute("src");
+    real.hidden = true;
+    if (atual >= 0) links[atual].focus();
+  });
+})();
