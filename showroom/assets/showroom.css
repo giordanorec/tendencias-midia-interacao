@@ -810,6 +810,21 @@ body { overflow-wrap: break-word; }
 .sr-luz__bt { flex: none; font-family: var(--font-display); font-weight: 600; font-size: var(--t-sm); padding: 0.62em 1.05em; border-radius: var(--r-sm); border: 1px solid #6f6564; background: transparent; color: #f4efee; cursor: pointer; white-space: nowrap; }
 .sr-luz__bt:hover { border-color: var(--brand-lift); color: var(--brand-lift); }
 .sr-luz__bt:focus-visible { outline: 2px solid var(--brand-lift); outline-offset: 2px; }
+.sr-luz__bt[hidden] { display: none; }
+@media (max-width: 900px) {
+  .sr-luz { --sr-luz-topo: var(--s-3); --sr-luz-base: var(--s-2); }
+  .sr-luz__img { padding-inline: var(--s-3); cursor: auto; }
+  .sr-luz__img img { max-width: calc(100vw - 2 * var(--s-3)); }
+  .sr-luz__pe { flex-wrap: wrap; gap: var(--s-2) var(--s-3); padding: var(--s-2) var(--s-4) max(var(--s-3), env(safe-area-inset-bottom)); }
+  .sr-luz__pe p { flex: 1 1 100%; margin: 0; max-height: 26dvh; overflow-y: auto; }
+  .sr-luz__real { display: none; }
+  .sr-luz__pos { flex: 1 1 100%; }
+  .sr-luz__nav { flex: 1 1 100%; }
+  .sr-luz__bt { flex: 1 1 auto; min-height: 44px; padding: 0.5em 0.5em; }
+}
+/* Aproximada: a imagem passa da tela e se arrasta dentro do palco. */
+.sr-luz--perto .sr-luz__img { display: block; overflow: auto; padding: 0; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
+.sr-luz--perto .sr-luz__img img { max-width: none; max-height: none; border-radius: 0; }
 
 /* SVG de traço fino em densidade 1 (WebKit some com o fio de 1 px) */
 @media (resolution < 1.5dppx) { .botao svg { stroke-width: 2.2; } }

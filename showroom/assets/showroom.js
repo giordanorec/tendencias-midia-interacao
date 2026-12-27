@@ -51,9 +51,11 @@
   var pos = el("span", "sr-luz__pos");
   pos.setAttribute("aria-live", "polite");
   var nav = el("div", "sr-luz__nav");
-  var antes = botao("Anterior"), depois = botao("Próxima"), fechar = botao("Fechar");
+  var antes = botao("Anterior"), depois = botao("Próxima"), perto = botao("Aproximar"), fechar = botao("Fechar");
+  perto.className += " sr-luz__perto";
+  perto.hidden = true;
   palco.appendChild(img);
-  nav.appendChild(antes); nav.appendChild(depois); nav.appendChild(fechar);
+  nav.appendChild(antes); nav.appendChild(depois); nav.appendChild(perto); nav.appendChild(fechar);
   pe.appendChild(leg); pe.appendChild(real); pe.appendChild(pos); pe.appendChild(nav);
   dlg.appendChild(palco); dlg.appendChild(pe);
   document.body.appendChild(dlg);
@@ -70,12 +72,29 @@
     medirPe();
   }
   if ("ResizeObserver" in window) new ResizeObserver(medirPe).observe(pe);
-  window.addEventListener("resize", function () { medirPe(); medirReal(); });
-  img.addEventListener("load", medirReal);
+
+  /* Tela estreita: a imagem inteira cabe na largura, e «Aproximar» (ou um toque nela) mostra
+     o detalhe, arrastando com o dedo. No computador esse papel é do link de tamanho real. */
+  function larguraPerto() { return Math.min(img.naturalWidth, Math.round(window.innerWidth * 2.6)); }
+  function medirPerto() {
+    perto.hidden = largo.matches || !dlg.classList.contains("sr-luz--perto") && larguraPerto() < img.clientWidth * 1.25;
+  }
+  function aproximar(sim, x, y) {
+    dlg.classList.toggle("sr-luz--perto", sim);
+    img.style.width = sim ? larguraPerto() + "px" : "";
+    perto.textContent = sim ? "Reduzir" : "Aproximar";
+    if (sim) {
+      palco.scrollLeft = img.offsetWidth * x - palco.clientWidth / 2;
+      palco.scrollTop = img.offsetHeight * y - palco.clientHeight / 2;
+    }
+  }
+  window.addEventListener("resize", function () { aproximar(false); medirPe(); medirReal(); medirPerto(); });
+  img.addEventListener("load", function () { medirReal(); medirPerto(); });
 
   var atual = -1;
   function mostrar(i) {
     atual = (i + links.length) % links.length;
+    aproximar(false);
     var a = links[atual];
     var fig = a.closest("figure");
     var cap = fig ? fig.querySelector("figcaption") : null;
@@ -89,7 +108,7 @@
   }
   links.forEach(function (a, i) {
     a.addEventListener("click", function (ev) {
-      if (!largo.matches || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.button !== 0) return;
+      if (ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.button !== 0) return;
       ev.preventDefault();
       mostrar(i);
       dlg.showModal();
@@ -97,7 +116,13 @@
       fechar.focus();
     });
   });
-  palco.addEventListener("click", function () { dlg.close(); });
+  palco.addEventListener("click", function (ev) {
+    if (largo.matches || ev.target !== img) { dlg.close(); return; }
+    if (perto.hidden) return;
+    var r = img.getBoundingClientRect();
+    aproximar(!dlg.classList.contains("sr-luz--perto"), (ev.clientX - r.left) / r.width, (ev.clientY - r.top) / r.height);
+  });
+  perto.addEventListener("click", function () { aproximar(!dlg.classList.contains("sr-luz--perto"), 0.5, 0.5); });
   fechar.addEventListener("click", function () { dlg.close(); });
   antes.addEventListener("click", function () { mostrar(atual - 1); });
   depois.addEventListener("click", function () { mostrar(atual + 1); });
@@ -106,6 +131,7 @@
     if (ev.key === "ArrowLeft") { mostrar(atual - 1); ev.preventDefault(); }
   });
   dlg.addEventListener("close", function () {
+    aproximar(false);
     img.removeAttribute("src");
     real.hidden = true;
     if (atual >= 0) links[atual].focus();
