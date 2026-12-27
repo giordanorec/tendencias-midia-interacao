@@ -168,7 +168,7 @@
     $("#catalogo").innerHTML =
       '<div class="barra-g"><div class="barra-g__rot"><span>Inspiração · 8 varreduras</span><span>únicas</span></div><b class="barra-g__num num" data-alvo="' + cat.inspiracao + '">0</b><div class="barra-g__trilho"><div class="barra-g__fill" style="--w:' + (cat.inspiracao / max).toFixed(3) + '"></div></div></div>' +
       '<div class="barra-g barra-g--dev"><div class="barra-g__rot"><span>Desenvolvimento · 6 varreduras</span><span>únicas</span></div><b class="barra-g__num num" data-alvo="' + cat.desenvolvimento + '">0</b><div class="barra-g__trilho"><div class="barra-g__fill" style="--w:' + (cat.desenvolvimento / max).toFixed(3) + '"></div></div></div>' +
-      '<p class="catalogo__soma">No catálogo comum: <b>' + fmt(T.total) + "</b> ferramentas únicas, lidas por <b>" + T.alunos + "</b> alunos e resumidas em <b>" + T.temas + "</b> temas.</p>";
+      '<p class="catalogo__soma">No catálogo comum: <b>' + fmt(T.total) + "</b> ferramentas únicas, levantadas por <b>" + T.alunos + "</b> alunos e resumidas em <b>" + T.temas + "</b> temas.</p>";
     var vmax = Math.max.apply(null, T.varreduras.map(function (v) { return v.lido; }));
     var html = '<div class="varr varr--cab"><span class="varr__rot">varredura</span><span class="legenda-varr"><span><i class="u"></i>único</span><span><i class="r"></i>repetido na própria lista</span><span><i class="o"></i>já trazido por outro</span></span><span class="varr__n">lidas</span></div>';
     var uAtual = "";
