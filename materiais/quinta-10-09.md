@@ -9,10 +9,10 @@
 
 Na quinta não tem aula pelo Meet. No lugar dela, você faz **três coisas no site**, no seu
 tempo, até domingo: **escolhe o seu tema**, **deixa o link da sua skill** e **testa a skill de
-um colega**. Tudo em uma página só: `https://tendencias-midia-interacao.vercel.app/temas/escolher/`
+um colega**. Tudo em uma página só: `https://www.cin.ufpe.br/~grec/tmi/26-2/temas/escolher/`
 
 Se você está perdido e não sabe do que isto trata, leia primeiro a central da disciplina:
-`https://tendencias-midia-interacao.vercel.app/` — o bloco "Comece por aqui" explica em três
+`https://www.cin.ufpe.br/~grec/tmi/26-2/` — o bloco "Comece por aqui" explica em três
 frases.
 
 ---
@@ -25,7 +25,7 @@ do levantamento de vocês, escolher os temas e sortear a ordem das apresentaçõ
 viraram coisas que se fazem sozinho, no site:
 
 - **O que saiu do levantamento** virou uma página para explorar:
-  `https://tendencias-midia-interacao.vercel.app/temas/` — os 19 temas, de onde cada um
+  `https://www.cin.ufpe.br/~grec/tmi/26-2/temas/` — os 19 temas, de onde cada um
   veio, o que a turma trouxe em cada um.
 - **A escolha dos temas** virou uma janela no site, com a mesma regra que seria ao vivo: quem
   escolher primeiro fica com o tema.
@@ -37,13 +37,13 @@ viraram coisas que se fazem sozinho, no site:
 
 ### Antes das 8h de quinta
 
-Leia os 19 temas em `https://tendencias-midia-interacao.vercel.app/temas/` e separe **dois ou
+Leia os 19 temas em `https://www.cin.ufpe.br/~grec/tmi/26-2/temas/` e separe **dois ou
 três** de que você gosta. Só um vai ser seu — e alguém pode pegar o seu primeiro favorito
 antes de você.
 
 ### Passo 1 — Escolha o seu tema (abre quinta 8h, fecha domingo 23h59)
 
-1. Abra `https://tendencias-midia-interacao.vercel.app/temas/escolher/`.
+1. Abra `https://www.cin.ufpe.br/~grec/tmi/26-2/temas/escolher/`.
 2. Entre com o seu login do CIn (o mesmo do Hiper Deep Research). Não tem senha.
 3. Clique em **Escolher** no tema que você quer. Se ele já tiver dono, aparece o nome de quem
    pegou — escolha outro.

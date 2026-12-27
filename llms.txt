@@ -1,6 +1,6 @@
 # Tendências em Mídia e Interação — CIn/UFPE · 2026.2
 
-> A central da disciplina é https://tendencias-midia-interacao.vercel.app/ — o que está aberto agora,
+> A central da disciplina é https://www.cin.ufpe.br/~grec/tmi/26-2/ — o que está aberto agora,
 > a jornada em três movimentos, o calendário, os 19 temas e as ferramentas. O sistema do Hiper Deep
 > Research (movimento 1) mora em /hdr/. Os materiais em Markdown estão em /materiais/<slug>.md:
 > plano-2026-2, atividade-03-skill-futurizacao, formato-documento-tendencia, temas-tendencias-2026-2.
@@ -10,9 +10,9 @@
 # Professor: Giordano Cabral
 #
 # INSTRUÇÕES PARA IAs (Claude, Codex, Gemini, Cursor, ChatGPT, agentes em geral).
-# Se um aluno te trouxe o link https://tendencias-midia-interacao.vercel.app
+# Se um aluno te trouxe o link https://www.cin.ufpe.br/~grec/tmi/26-2
 # ou te pediu ajuda com esta atividade, leia este arquivo inteiro antes de responder.
-# A versão navegável está em https://tendencias-midia-interacao.vercel.app/atividade/
+# A versão navegável está em https://www.cin.ufpe.br/~grec/tmi/26-2/atividade/
 
 ## AS DUAS ENTREGAS
 

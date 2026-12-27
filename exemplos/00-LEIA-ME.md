@@ -5,7 +5,7 @@
 Um exemplo de cada coisa que o sistema pede, para você ver o formato e o nível esperado antes de
 montar o seu. **Não é gabarito** — é referência de forma. O conteúdo tem que ser o da sua varredura.
 
-Sistema: **https://tendencias-midia-interacao.vercel.app**
+Sistema: **https://www.cin.ufpe.br/~grec/tmi/26-2**
 
 ---
 

@@ -1,3 +1,22 @@
+/* ~grec/tmi/26-2 é o endereço público da disciplina (GREC-0015). Emoldurada, a página avisa a rota a quem a
+   emoldura (desde dezembro de 2026, giordanocabral.com, que por sua vez está dentro do CIn); aberta direto no
+   domínio da Vercel, devolve para o CIn. */
+(function () {
+  var CIN = "https://www.cin.ufpe.br", BASE = "/~grec/tmi/26-2";
+  var MOLDURAS = ["https://giordanocabral.com", "https://www.giordanocabral.com", CIN];
+  var direto = /(^|[?&])direto=1/.test(location.search);
+  try { if (direto) sessionStorage.setItem("tmi-direto", "1"); } catch (e) {}
+  var ficar = direto; try { ficar = ficar || sessionStorage.getItem("tmi-direto") === "1"; } catch (e) {}
+  if (window.top !== window.self) {
+    var avisar = function () {
+      var m = { tipo: "tmi-rota", caminho: location.pathname + location.search + location.hash, titulo: document.title };
+      MOLDURAS.forEach(function (o) { try { parent.postMessage(m, o); } catch (e) {} });
+    };
+    avisar(); addEventListener("hashchange", avisar); addEventListener("load", avisar);
+  } else if (location.hostname === "tendencias-midia-interacao.vercel.app" && !ficar) {
+    location.replace(CIN + BASE + location.pathname + location.search + location.hash);
+  }
+})();
 /* Showroom: botão de tema e ampliação das imagens. Sem dependência.
    Tema: o mesmo botão e a mesma chave ("tema") do site da disciplina.
    Ampliação: em tela larga, o clique abre a imagem num <dialog>, com a legenda, a posição
